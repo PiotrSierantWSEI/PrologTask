@@ -1,0 +1,40 @@
+:- use_module(library(clpfd)).
+
+solve(A,B,C,D,E,F,G,H, ABCDE, FGA, P1, P2, P3, WYNIK) :-
+    Vars = [A,B,C,D,E,F,G,H],
+    Vars ins 0..9,
+    all_different(Vars),
+
+    A #\= 0, B #\= 0, F #\= 0,
+
+    ABCDE #= 10000*A + 1000*B + 100*C + 10*D + E,
+    FGA   #= 100*F + 10*G + A,
+
+    P1 #= ABCDE * A,
+    P2 #= ABCDE * G,
+    P3 #= ABCDE * F,
+    WYNIK #= ABCDE * FGA,
+
+    P1 in 100000..999999,
+    P3 in 100000..999999,
+    P2 in 10000..99999,
+    WYNIK in 10000000..99999999,
+
+    % **H*** dla 6-cyfrowych: 3. cyfra od lewej (abcDEF -> c) czyli (X div 1000) mod 10
+    (P1 div 1000) mod 10 #= H,
+    (P3 div 1000) mod 10 #= H,
+
+    % BB*** dla 5-cyfrowych: 1. i 2. cyfra od lewej
+    P2 div 10000 #= B,
+    (P2 div 1000) mod 10 #= B,
+
+    % *F***D** dla 8-cyfrowych:
+    % 2. cyfra od lewej: (X div 1000000) mod 10
+    (WYNIK div 1000000) mod 10 #= F,
+    % 6. cyfra od lewej = cyfra setek: (X div 100) mod 10
+    (WYNIK div 100) mod 10 #= D.
+
+% Zapytanie:
+% ?- solve(A,B,C,D,E,F,G,H,N,M,P1,P2,P3,W), labeling([ff], [A,B,C,D,E,F,G,H]),
+%    format("A=~d B=~d C=~d D=~d E=~d F=~d G=~d H=~d~n", [A,B,C,D,E,F,G,H]),
+%    format("ABCDE=~d, FGA=~d~nP1=~d, P2=~d, P3=~d~nWYNIK=~d~n", [N,M,P1,P2,P3,W]).

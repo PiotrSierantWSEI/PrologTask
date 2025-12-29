@@ -1,0 +1,94 @@
+/*  PROLOG - zadanie domowe
+
+    Uwaga: używam nazw bez polskich znaków:
+    roza = Róża
+    bialy = biały
+    zolty = żółty
+*/
+
+:- use_module(library(lists)).
+
+% -----------------------------
+% Model: 6 domów w jednym rzędzie (od lewej do prawej)
+% Każdy dom: h(Mezczyzna, Zona, Auto, Kolor, Praca, Hobby)
+% -----------------------------
+
+solve(Houses) :-
+    Houses = [h(M1,W1,Car1,Col1,Job1,Hob1),
+              h(M2,W2,Car2,Col2,Job2,Hob2),
+              h(M3,W3,Car3,Col3,Job3,Hob3),
+              h(M4,W4,Car4,Col4,Job4,Hob4),
+              h(M5,W5,Car5,Col5,Job5,Hob5),
+              h(M6,W6,Car6,Col6,Job6,Hob6)],
+
+    % Dziedziny (różne wartości)
+    permutation([andrzej,dariusz,mateusz,michal,tomasz,wojciech], [M1,M2,M3,M4,M5,M6]),
+    permutation([agnieszka,ewa,roza,ania,alicja,ola], [W1,W2,W3,W4,W5,W6]),
+    permutation([bmw,fiat,ford,mercedes,opel,renault], [Car1,Car2,Car3,Car4,Car5,Car6]),
+    permutation([bialy,czerwony,granat,zielony,zolty,szary], [Col1,Col2,Col3,Col4,Col5,Col6]),
+    permutation([bank,hotel,politechnika,restauracja,sad,szpital], [Job1,Job2,Job3,Job4,Job5,Job6]),
+    permutation([czytanie,fotografia,majsterkowanie,plywanie,rowery,zeglarstwo], [Hob1,Hob2,Hob3,Hob4,Hob5,Hob6]),
+
+    % -----------------------------
+    % Fakty:
+    % -----------------------------
+
+    % Agnieszka i Andrzej są małżeństwem.
+    member(h(andrzej, agnieszka, _, _, _, _), Houses),
+
+    % Ola ma czerwony samochód.
+    member(h(_, ola, _, czerwony, _, _), Houses),
+
+    % Fiat jest zielony.
+    member(h(_, _, fiat, zielony, _, _), Houses),
+
+    % Właściciel Opla pracuje w restauracji.
+    member(h(_, _, opel, _, restauracja, _), Houses),
+
+    % Pracownik politechniki lubi czytanie.
+    member(h(_, _, _, _, politechnika, czytanie), Houses),
+
+    % Wojciech pływa w wolnych chwilach.
+    member(h(wojciech, _, _, _, _, plywanie), Houses),
+
+    % Właściciel granatowego Forda lubi fotografować.
+    member(h(_, _, ford, granat, _, fotografia), Houses),
+
+    % Tomasz jest właścicielem BMW.
+    member(h(tomasz, _, bmw, _, _, _), Houses),
+
+    % Mąż Ewy lubi żeglarstwo.
+    member(h(_, ewa, _, _, _, zeglarstwo), Houses),
+
+    % Dariusz ma biały samochód.
+    member(h(dariusz, _, _, bialy, _, _), Houses),
+
+    % Mąż Róży posiada Mercedesa.
+    member(h(_, roza, mercedes, _, _, _), Houses),
+
+    % Właściciel szarego auta pracuje w sądzie.
+    member(h(_, _, _, szary, sad, _), Houses),
+
+    % Po lewej stronie pracownika banku mieszka właściciel fiata, a po prawej pasjonat kolarstwa.
+    append(_, [h(_,_,fiat,_,_,_), h(_,_,_,_,bank,_), h(_,_,_,_,_,rowery)|_], Houses),
+
+    % Po lewej stronie pracownika hotelu mieszka właściciel granatowego samochodu, a z drugiej strony pracownik szpitala.
+    append(_, [h(_,_,_,granat,_,_), h(_,_,_,_,hotel,_), h(_,_,_,_,szpital,_)|_], Houses),
+
+    % Michał mieszka na prawo od Ani, a na lewo od niej mieszka Mateusz.
+    append(_, [h(mateusz,_,_,_,_,_), h(_,ania,_,_,_,_), h(michal,_,_,_,_,_)|_], Houses),
+
+    % Sąsiadem Alicji od lewej strony jest właściciel żółtego auta, a jego sąsiadem od lewej strony jest znany majsterkowicz.
+    append(_, [h(_,_,_,_,_,majsterkowanie), h(_,_,_,zolty,_,_), h(_,alicja,_,_,_,_)|_], Houses).
+
+% -----------------------------
+% Pytania
+% -----------------------------
+
+kto_pracuje_w_szpitalu(Kto) :-
+    solve(Houses),
+    member(h(Kto, _, _, _, szpital, _), Houses).
+
+jaki_kolor_ma_renault(Kolor) :-
+    solve(Houses),
+    member(h(_, _, renault, Kolor, _, _), Houses).
